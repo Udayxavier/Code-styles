@@ -1,0 +1,21 @@
+# Copy to TPOP coverage.yml; retain your actual component commit SHA.
+include:
+- component: $CI_SERVER_FQDN/devsecops/devsecops/ci-components/qt-ci-components/qt-test-coverage@REPLACE_WITH_COMPONENT_COMMIT_SHA
+  inputs:
+    job-name: qt-coverage
+    stage: test
+    project-name: TPOP
+    dtp-project: ARVPPD-TPOP
+    test-project: tests/tests.pro
+    sources-file: ci/qt-coverage-sources.txt
+    include-root: app
+    qmake: /opt/qt/5.15.19/gcc_64/bin/qmake
+    settings-file: parasoft/Settings.properties
+    publish: 'true'
+    needs:
+    - job: prepare-dtp-build-id
+      artifacts: true
+      optional: true
+    rules:
+    - when: on_success
+      allow_failure: false
