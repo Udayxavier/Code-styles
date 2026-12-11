@@ -1,0 +1,67 @@
+INV-02 — LDRA Instrumentation and External Test Harness Integration
+
+Documentation Findings
+
+• LDRA’s contestbed executable provides command-line access to static analysis, source instrumentation, compilation, execution and dynamic coverage analysis as independently selectable phases.
+• LDRA supports standalone source instrumentation without requiring immediate compilation or execution through its native testing environment.
+• External execution is documented through execution history (.exh) files, which can subsequently be processed through LDRA’s dynamic coverage analysis.
+• Instrumented source files are generated with the default inszt_ prefix. The output filename, directory and analysis working directory are configurable.
+• Partial instrumentation is supported at both file and procedure levels, allowing the instrumentation scope to be controlled independently.
+• Multiple external execution histories can be accumulated using instrumentation-strategy-specific separators before dynamic coverage analysis.
+
+Command Line Reference
+
+|Qualifier              |Description                                             |
+|-----------------------|--------------------------------------------------------|
+|`-11q`                 |Main static analysis                                    |
+|`-112a34567q`          |Full static analysis, including MC/DC test case planning|
+|`-21q`                 |Source instrumentation                                  |
+|`-22q`                 |Build instrumented program                              |
+|`-212q`                |Instrument and build                                    |
+|`-31q`                 |Execute instrumented program                            |
+|`-32panq`              |Dynamic coverage analysis                               |
+|`-312panq`             |Execution and dynamic coverage analysis                 |
+|`-build_instrumented`  |Static analysis, instrumentation and build              |
+|`-run_required_dynamic`|Perform outstanding phases required for dynamic analysis|
+
+Instrumentation and Configuration Options
+
+|Parameter                   |Purpose                                                      |
+|----------------------------|-------------------------------------------------------------|
+|`-no_inst_file`             |File-level instrumentation exclusion                         |
+|`-no_inst_proc`             |Procedure-level instrumentation exclusion                    |
+|`-clear_no_inst_file`       |Restore file instrumentation                                 |
+|`-clear_no_inst_proc`       |Restore procedure instrumentation                            |
+|`-no_coverage_inst`         |Configure coverage instrumentation scope                     |
+|`-iprog`                    |Specify instrumented source filename for single-file analysis|
+|`-idir`                     |Instrumented source output directory                         |
+|`-tb_workfiledir`           |Analysis results and working directory                       |
+|`-instr_flush`              |Enable execution history flushing                            |
+|`-build_type`               |Specify build mechanism                                      |
+|`-c_language`               |Configure C analysis dialect                                 |
+|`-cpp_language`             |Configure C++ analysis dialect                               |
+|`-batch_mode_verify_results`|Verify batch analysis results                                |
+|`-get_ldra_file`            |Retrieve associated LDRA analysis file location              |
+
+Command Line Error Handling
+
+|Exit Code|Description                           |
+|---------|--------------------------------------|
+|64       |Invalid command line                  |
+|66       |Missing or unreadable input           |
+|73       |Output creation failure               |
+|80       |Static analysis incomplete            |
+|81       |Instrumentation incomplete            |
+|82       |Dynamic coverage analysis incomplete  |
+|84       |Build command execution failure       |
+|85       |Instrumented program execution failure|
+|86       |Non-zero build command result         |
+|103      |Licensing error                       |
+
+Investigation Outcome
+
+Documentation establishes that LDRA supports independent source instrumentation, externally managed execution and subsequent structural coverage processing. This supports further evaluation of external test framework interoperability without requiring native TBrun test generation.
+
+Practical validation remains necessary to establish instrumentation runtime dependencies, compiler compatibility, execution history integrity and structural coverage accuracy.
+
+References: LDRA Command Line Guide (2026), pp. 5–8, 14–16, 19, 22–23, 26 and 59.
