@@ -1,0 +1,24 @@
+Subject: Executing Existing C/C++test Unit Tests with External LDRA Instrumentation
+
+Environment
+
+* Parasoft C/C++test Professional 2026.1.0 (Windows)
+* TASKING TriCore v6.3r1 / v6.4r1
+* LDRA Tool Suite 10.6.0
+
+Description
+
+We are investigating the feasibility of executing existing Parasoft unit tests with native LDRA instrumentation to obtain structural code coverage, including MC/DC.
+
+Our objective is to retain existing Parasoft test suites, user-defined stubs, test runner and assertion handling without migrating test cases to LDRA TBrun. LDRA would be responsible for structural coverage instrumentation and analysis.
+
+Our investigation has identified that LDRA supports independent source instrumentation and dynamic analysis of externally generated execution histories. However, we have not identified a documented mechanism for extracting or independently executing the Parasoft-generated test harness.
+
+Technical Questions
+
+1. Does C/C++test provide a supported mechanism for extracting and independently executing its generated test harness, including test suites, stubs, test runner and required runtime libraries?
+2. When native code coverage is disabled, what instrumentation and source transformations remain necessary for unit test execution?
+3. Can existing Parasoft unit tests be executed against source code instrumented by a third-party coverage tool such as LDRA?
+4. Can this be achieved through a custom test execution flow without exporting the test harness?
+
+We would appreciate any relevant documentation, recommended integration approaches, known limitations or reference examples that could assist with this feasibility investigation.
