@@ -1,0 +1,22 @@
+Project Setup and Version Control – Investigation Update
+
+LDRA’s official GitLab CI/CD demonstration provides a reference for maintaining project-specific LDRA configuration files alongside the source code.
+
+The following files are proposed for version control:
+
+* metpen.dat – User-configurable quality metrics and applicable thresholds.
+* LDRA .ini files – Analysis settings, structural coverage configuration and coverage exclusions.
+* Existing TASKING .project and .cproject files – Native project and compiler configuration to be leveraged through the TASKING TLP.
+* Existing build scripts and linker configurations.
+* Exported Parasoft TC399 Simulator configuration containing the modified execution flow for LDRA instrumentation.
+* LDRA automation scripts and reusable GitLab CI/CD templates, maintained centrally within DevSecOps.
+
+Project-specific LDRA configuration files should reside within the respective CSCI repository, allowing developers to manage metrics, thresholds and coverage exclusions through reviewed merge requests.
+
+Generated analysis files, instrumented source code, execution data and coverage reports should be managed as pipeline artifacts or controlled safety evidence rather than committed to the source repository.
+
+The objective is to minimize manual configuration and leverage native TASKING project import wherever possible.
+
+Reference: LDRA – Embedded CI/CD and DevOps: Automating Compliance and Testing with LDRA and GitLab.
+
+Pending validation: Exact configuration filenames, CLI parameters and the project-specific loading mechanism will be confirmed once the TASKING TLP and LDRA licenses are available.
