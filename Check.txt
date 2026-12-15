@@ -1,0 +1,7 @@
+Since the TASKING TriCore TLP is not yet available, I continued the investigation using the standalone calculator project with MinGW to validate the LDRA command-line workflow.
+
+Successfully performed source instrumentation through the CLI, independently compiled and executed the instrumented source using the existing external test harness, and generated LDRA execution history (.exh). All unit tests passed, and structural coverage, including MC/DC, was successfully visualized in TBvision after performing dynamic analysis through the GUI.
+
+Encountered an issue with CLI-based dynamic analysis where LDRA was unable to locate the execution history file. I will retry this today to complete the end-to-end command-line workflow.
+
+Once the TASKING TLP is available, the next step will be to validate LDRA instrumentation within Parasoft’s custom test execution flow using the TASKING simulator.
