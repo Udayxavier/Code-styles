@@ -1,7 +1,19 @@
-Since the TASKING TriCore TLP is not yet available, I continued the investigation using the standalone calculator project with MinGW to validate the LDRA command-line workflow.
+The validated workflow includes:
 
-Successfully performed source instrumentation through the CLI, independently compiled and executed the instrumented source using the existing external test harness, and generated LDRA execution history (.exh). All unit tests passed, and structural coverage, including MC/DC, was successfully visualized in TBvision after performing dynamic analysis through the GUI.
+* Baseline compilation and unit test execution.
+* LDRA static analysis and source instrumentation.
+* External compilation, linking and execution of the instrumented program.
+* Execution-history generation and transfer to the LDRA work area.
+* LDRA dynamic coverage analysis and report generation.
 
-Encountered an issue with CLI-based dynamic analysis where LDRA was unable to locate the execution history file. I will retry this today to complete the end-to-end command-line workflow.
+All three instrumented unit tests passed, achieving 100% coverage across all reported structural coverage metrics, including MC/DC. TBvision was only used to verify the CLI-generated coverage results.
 
-Once the TASKING TLP is available, the next step will be to validate LDRA instrumentation within Parasoft’s custom test execution flow using the TASKING simulator.
+A significant finding was that the instrumented source is generated within the LDRA work area, and the externally generated execution-history (.exh) file must be transferred to the work area root under the current configuration for dynamic analysis to succeed.
+
+This demonstrates that LDRA can successfully perform structural coverage analysis on an externally managed unit test harness without requiring LDRA-managed compilation, execution or recreation of test cases in TBrun. This is a significant milestone towards integrating LDRA instrumentation into our existing Parasoft unit test workflow.
+
+Additionally, achieving the complete workflow through the CLI establishes a foundation for version-controlled configurations, repeatable execution and future GitLab CI automation, even while awaiting access to the LDRA Automation Toolkit.
+
+All successful commands, required file locations, troubleshooting findings and reproduction steps have been documented in ldra_external_ut.md.
+
+The next step is to validate TASKING compiler compatibility and investigate incorporating LDRA instrumentation into the existing VCU Parasoft custom test execution flow.
