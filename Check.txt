@@ -1,6 +1,6 @@
 Hi LDRA Support,
 
-We have made progress with importing our TASKING project using TBbuildimport and can now open our VCU project in TBvision. However, we have encountered several project organization, performance, and analysis limitations and would appreciate your guidance on configuring LDRA for larger embedded projects.
+We have made progress with importing our TASKING project using TBbuildimport and opening it in TBvision. However, we have encountered several issues related to project configuration resolution, BTF generation, and large-scale static analysis.
 
 Current Environment
 
@@ -9,16 +9,20 @@ Current Environment
 * Windows 11 VM
 * Project scope: 1,318 source files
 
-For context, of the two previously discussed BTFs, compiler preprocessing completes successfully for the one associated with our ARVPPD ELF target.
+Project Configuration and BTF Generation
 
-TBbuildimport Findings
+The Vx_tricore merge log reports that it is unable to locate the .cproject file. LDRA appears to resolve the project directory to its generated LDRA/ output directory rather than the repository root.
 
-* Compiler preprocessing involves multiple iterations and takes a considerable amount of time.
-* Once the imported project is opened in TBvision, the File Explorer displays all source files under a single analysis set without preserving the original project directory hierarchy.
+Our repository contains two separate Eclipse project configurations:
 
-Our expectation was that TBbuildimport would recognize the existing TASKING project structure and automatically organize the source files into hierarchical sets or logical groups, similar to the TASKING/Eclipse Project Explorer. This would allow us to navigate the project efficiently and selectively execute analysis on individual components without manually creating and maintaining additional analysis sets.
+* <repository>/.cproject – Main TASKING project configuration and associated development workflows, including Ceedling.
+* <repository>/parasoft/.cproject – Dedicated project configuration used for Parasoft unit test execution.
 
-Static Analysis Findings
+As previously discussed, TBbuildimport also generates two BTFs containing the same number of source files, despite our expectation of a single BTF corresponding to the intended ELF target. Compiler preprocessing involves multiple iterations and takes a considerable amount of time.
+
+Project Organization and Static Analysis
+
+When opening the imported project in TBvision, all 1,318 source files are displayed under a single analysis set without preserving the original project directory hierarchy.
 
 We attempted to execute the following four analysis phases:
 
@@ -27,26 +31,25 @@ We attempted to execute the following four analysis phases:
 * Static Data Flow Analysis
 * Cross Reference
 
-Following an interrupted execution, LDRA detected the existing Main Static Analysis results and proceeded with the remaining three phases. However, multiple Static Data Flow Analysis and Cross Reference failures were reported across the project.
-
-We also encountered the following limitations:
+The execution took a considerable amount of time, particularly during result repository merging and procedure call/interface integration. Multiple Static Data Flow Analysis and Cross Reference failures were also reported, along with the following limitations:
 
 * System Dataflow analysis not performed, more than 100 files in set
 * Qualsys not run, more than 500 files in set
 * Multi-Core Analysis is limited to 8 cores
 
-Additionally, the result repository merging and procedure call/interface integration stages took a considerable amount of time. These limitations and failures raise concerns regarding the completeness of the generated analysis results.
+These per-set limitations prevent certain analysis operations from completing across the entire imported project.
+
+We are unsure whether the unsuccessful .cproject resolution is contributing to the current project organization or analysis behaviour and would appreciate clarification.
 
 Questions
 
-1. Can TBbuildimport automatically generate hierarchical analysis sets or logical groups based on the TASKING project and its build configuration, allowing component-level analysis without manually defining separate sets?
-2. Are the 100-file System Data Flow Analysis and 500-file Qualsys limitations configurable? Are there additional analysis restrictions applicable to large projects?
-3. Could you clarify the potential causes of the reported Static Data Flow Analysis and Cross Reference failures and whether they are related to the analysis set size?
-4. Can the eight-core multicore analysis limit be increased through configuration or licensing?
-5. Are there recommended compiler preprocessing and parallel analysis settings to improve performance for large TASKING projects?
-6. Could you provide guidance on establishing an efficient and scalable configuration for complete static and dynamic analysis using TBbuildimport?
+1. How does TBbuildimport determine the project directory when resolving .cproject files, and can the appropriate project configuration be explicitly selected?
+2. Could unsuccessful .cproject resolution contribute to the generation of multiple BTFs or affect compiler preprocessing and analysis completeness?
+3. Does TBbuildimport support discovering multiple or nested Eclipse projects within the same repository and distinguishing their respective build configurations? Additionally, can the imported source files be organized hierarchically within TBvision to facilitate component-level analysis without manually creating analysis sets?
+4. Are the 100-file System Data Flow Analysis, 500-file Qualsys, and eight-core multicore analysis limits configurable?
+5. Are there recommended compiler preprocessing and analysis settings to improve performance and ensure complete analysis of larger TASKING projects?
 
-Our objective is to leverage TBbuildimport to minimize manual project configuration and establish a scalable, reproducible workflow suitable for future CI/CD integration.
+We understand that additional configuration may be required on our LDRA side to accommodate our project structure and analysis requirements. We would appreciate your assistance in identifying the necessary configuration changes and establishing an efficient, scalable, and reproducible workflow using TBbuildimport, suitable for future CI/CD integration.
 
 Kind regards,
 Uday Tyagi
