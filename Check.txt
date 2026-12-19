@@ -1,19 +1,52 @@
-The validated workflow includes:
+Hi LDRA Support,
 
-* Baseline compilation and unit test execution.
-* LDRA static analysis and source instrumentation.
-* External compilation, linking and execution of the instrumented program.
-* Execution-history generation and transfer to the LDRA work area.
-* LDRA dynamic coverage analysis and report generation.
+We have made progress with importing our TASKING project using TBbuildimport and can now open our VCU project in TBvision. However, we have encountered several project organization, performance, and analysis limitations and would appreciate your guidance on configuring LDRA for larger embedded projects.
 
-All three instrumented unit tests passed, achieving 100% coverage across all reported structural coverage metrics, including MC/DC. TBvision was only used to verify the CLI-generated coverage results.
+Current Environment
 
-A significant finding was that the instrumented source is generated within the LDRA work area, and the externally generated execution-history (.exh) file must be transferred to the work area root under the current configuration for dynamic analysis to succeed.
+* LDRA Tool Suite 10.7.0 with TASKING TLP
+* TASKING TriCore v6.3r1 Patch 10
+* Windows 11 VM
+* Project scope: 1,318 source files
 
-This demonstrates that LDRA can successfully perform structural coverage analysis on an externally managed unit test harness without requiring LDRA-managed compilation, execution or recreation of test cases in TBrun. This is a significant milestone towards integrating LDRA instrumentation into our existing Parasoft unit test workflow.
+For context, of the two previously discussed BTFs, compiler preprocessing completes successfully for the one associated with our ARVPPD ELF target.
 
-Additionally, achieving the complete workflow through the CLI establishes a foundation for version-controlled configurations, repeatable execution and future GitLab CI automation, even while awaiting access to the LDRA Automation Toolkit.
+TBbuildimport Findings
 
-All successful commands, required file locations, troubleshooting findings and reproduction steps have been documented in ldra_external_ut.md.
+* Compiler preprocessing involves multiple iterations and takes a considerable amount of time.
+* Once the imported project is opened in TBvision, the File Explorer displays all source files under a single analysis set without preserving the original project directory hierarchy.
 
-The next step is to validate TASKING compiler compatibility and investigate incorporating LDRA instrumentation into the existing VCU Parasoft custom test execution flow.
+Our expectation was that TBbuildimport would recognize the existing TASKING project structure and automatically organize the source files into hierarchical sets or logical groups, similar to the TASKING/Eclipse Project Explorer. This would allow us to navigate the project efficiently and selectively execute analysis on individual components without manually creating and maintaining additional analysis sets.
+
+Static Analysis Findings
+
+We attempted to execute the following four analysis phases:
+
+* Main Static Analysis
+* Complexity Analysis
+* Static Data Flow Analysis
+* Cross Reference
+
+Following an interrupted execution, LDRA detected the existing Main Static Analysis results and proceeded with the remaining three phases. However, multiple Static Data Flow Analysis and Cross Reference failures were reported across the project.
+
+We also encountered the following limitations:
+
+* System Dataflow analysis not performed, more than 100 files in set
+* Qualsys not run, more than 500 files in set
+* Multi-Core Analysis is limited to 8 cores
+
+Additionally, the result repository merging and procedure call/interface integration stages took a considerable amount of time. These limitations and failures raise concerns regarding the completeness of the generated analysis results.
+
+Questions
+
+1. Can TBbuildimport automatically generate hierarchical analysis sets or logical groups based on the TASKING project and its build configuration, allowing component-level analysis without manually defining separate sets?
+2. Are the 100-file System Data Flow Analysis and 500-file Qualsys limitations configurable? Are there additional analysis restrictions applicable to large projects?
+3. Could you clarify the potential causes of the reported Static Data Flow Analysis and Cross Reference failures and whether they are related to the analysis set size?
+4. Can the eight-core multicore analysis limit be increased through configuration or licensing?
+5. Are there recommended compiler preprocessing and parallel analysis settings to improve performance for large TASKING projects?
+6. Could you provide guidance on establishing an efficient and scalable configuration for complete static and dynamic analysis using TBbuildimport?
+
+Our objective is to leverage TBbuildimport to minimize manual project configuration and establish a scalable, reproducible workflow suitable for future CI/CD integration.
+
+Kind regards,
+Uday Tyagi
