@@ -1,46 +1,38 @@
-Subject: Email Update – LDRA Instrumentation and Execution History Blockers
-
-Hi LDRA Support Team,
-
-As an update to our existing ticket, we have encountered a few additional blockers while investigating LDRA instrumentation with Parasoft unit tests.
-
-We have successfully executed our existing Parasoft unit tests with native coverage instrumentation disabled and generated LDRA-instrumented source files. However, we are currently blocked on collecting execution history using the TASKING TriCore simulator.
-
-1. Execution history generation
-
-We created a standalone mixed C/C++ project, successfully instrumented it using LDRA, compiled and linked it using TASKING, and executed it through dbgtc.exe.
-
-Although the expected LDRA upload breakpoint is reached, the execution history file remains empty, producing the following error.
-
-Buffered bytes: 0
-Exit flag: 0
-ERROR: Read 0 bytes!
-
-2. LDRA-supplied QuickBrownFox example
-
-To isolate the issue from our custom implementation, we also executed the supplied TC399_QuickBrownFox example using its Build.bat and Run.bat scripts.
-
-The project compiled and linked successfully but encountered the same error.
-
-Downloading file: Debug\TC399_QuickBrownFox.elf
-Creating file History.exh
-ERROR: Read 0 bytes!
-Exiting
-
-This suggests the issue may extend beyond our Parasoft integration.
-
-3. Assistance required
-
-Could you please provide guidance on the following?
-
-* Resolving the zero-byte execution history issue with the TC399 simulator.
-* Confirming TLP compatibility with TASKING TriCore v6.3r1 Patch 10.
-* Verifying whether additional simulator, debugger or memory configuration is required.
-* Confirming the recommended workflow for collecting LDRA coverage using an externally generated Parasoft test harness.
-
-We are currently using LDRA Tool Suite 10.7.0 with the TASKING TriCore TLP and Parasoft C/C++test 2026.1.3.
-
-I have attached our investigation findings and relevant console outputs for reference.
-
-Thanks,
-Uday Tyagi
+DTP Demo – Rundown
+1. DTP Overview
+• Introduction to DTP and its purpose.
+• GitLab CI/CD integration and automated reporting.
+2. Program & Team Portfolios
+• ARVPPD Portfolio, Driver UI Portfolio, Automotive Portfolio and Chassis Apps Portfolio.
+• Custom widgets and CSCI-level visibility.
+3. Available Dashboards
+• Default Dashboard
+• Static Analysis
+• Testing Dashboard
+• MISRA C:2023 and C++:2023 Compliance
+• CERT C and C++ Compliance
+• CWE Top 25 2025 – .NET and C/C++
+• OWASP Top 10 2025 – .NET
+• Diagnostics Dashboard
+4. Dashboard Navigation & Interactivity
+• Select the project filter, build and relevant analysis results.
+• Static Analysis — Show the Violations – Summary Trend or severity chart. Click a count to open the Violations Explorer; select a violation to view the rule, severity, source file, exact line and assignee. (Widget reference).
+• Violation reassignment & Jira — In Prioritization, change the assignee and priority for selected violations, with the required permissions. Once connected to Jira, create a linked Bug or Task from the violation and assign or reassign the ticket to a developer. (Prioritization reference).
+• Unit Tests — Show Test – Statistics configured for unit tests, including total, passed, failed and incomplete tests. Click the widget to open Test Explorer; select a test to review its status, execution history and any failure details. (Widget reference).
+• Coverage: project-level view — Show the Coverage Statistics – Portfolio widget to compare coverage percentages and covered/total lines for each CSCI or project. (Widget reference).
+• Coverage: file and line-level view — Open Coverage – Percent for a selected CSCI. Click the widget to open Coverage Explorer; expand the src folder tree to see folder, file and function coverage. Open a reported source file to show covered and uncovered lines of code. (Explorer reference).
+
+5. License Server Usage
+• License availability and utilization monitoring.
+6. Example Team Leader Dashboard
+• Demonstrate an example team-specific dashboard.
+• Create a personal dashboard and configure widgets for violations, unit tests and both coverage views.
+• Select relevant project filters and follow existing shared dashboards.
+• Explain the flexibility of personal dashboards and how shared dashboards keep teams up to date with improvements.
+7. Discussion & Questions
+• Feedback and team-specific requirements.
+• Potential future dashboard improvements.
+• Future Jira integration — Discuss creating a Jira bug or task directly from a violation or failed test once Jira is connected and projects are mapped. Assign or reassign the linked ticket in Jira and track it through resolution. (Jira reference).
+• Future coverage images — Discuss publishing separate coverage images for unit testing, functional testing, integration/system testing and manual/target testing. Include an overall coverage image for compatible results. (Coverage image reference).
+• Future reporting — Discuss publishing additional test results from pipelines, line, decision and MC/DC coverage where supported, regression trends and requirements traceability.
+DTP demo rundown  —  
