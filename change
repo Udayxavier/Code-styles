@@ -1,0 +1,5 @@
+$v = $evaluate("*(unsigned int *)0x90000028", {}, $failed);
+$printnl("Cached value: ", $v, " Error: ", $failed);
+
+$v = $evaluate("*(unsigned int *)0xB0000028", {}, $failed);
+$printnl("Non-cached value: ", $v, " Error: ", $failed);
