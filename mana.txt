@@ -1,0 +1,9 @@
+# Check parent directory for Eclipse project metadata
+if not os.path.isfile(cproj):
+  parent = os.path.dirname(os.path.dirname(os.path.abspath(btf_file)))
+  candidate = os.path.join(parent, '.cproject')
+
+  if os.path.isfile(candidate):
+    project_dir = parent + os.sep
+    cproj = candidate
+    log.write('Found the file: ' + cproj + '\n')
