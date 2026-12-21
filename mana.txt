@@ -1,9 +1,49 @@
-# Check parent directory for Eclipse project metadata
-if not os.path.isfile(cproj):
-  parent = os.path.dirname(os.path.dirname(os.path.abspath(btf_file)))
-  candidate = os.path.join(parent, '.cproject')
+Subject: Email Update – LDRA Instrumentation and Execution History Collection
 
-  if os.path.isfile(candidate):
-    project_dir = parent + os.sep
-    cproj = candidate
-    log.write('Found the file: ' + cproj + '\n')
+Hi,
+
+Following up on our previous discussions, we have made further progress with the Parasoft–LDRA integration and encountered a few additional blockers during the instrumentation process.
+
+We have successfully disabled Parasoft’s native coverage instrumentation, executed our existing unit tests and generated LDRA instrumentation on a Parasoft-generated test harness.
+
+Execution History Collection
+
+To isolate the coverage collection mechanism from Parasoft, we created a standalone mixed C/C++ application and successfully instrumented, compiled and linked it using TASKING TriCore v6.3r1 Patch 10 and LDRA 10.7.0.
+
+However, executing the instrumented application on the TC399 simulator through the supplied Vx_tricore_run.bat results in the following error:
+
+ERROR: Read 0 bytes!
+
+Further investigation confirmed that:
+
+* The debugger successfully reaches the ldra_upload() breakpoint.
+* iter_ldra_message returns zero, although the CPU register contains the expected buffer count of 255 immediately before the upload call.
+* Both cached and non-cached memory reads return zero.
+* Explicitly supplying the simulator configuration files (MConfig, DConfig and OConfig) produces the same behaviour.
+
+Consequently, we are unable to generate a populated execution history (.exh) file and proceed with Dynamic Coverage Analysis.
+
+Could you advise whether any additional compiler, linker, memory mapping or simulator configuration is required? We would also appreciate confirmation of TLP compatibility with TASKING v6.3r1 Patch 10, as the supplied tutorial references v6.4r1.
+
+Parasoft Integration
+
+Our objective is to retain Parasoft’s existing test harness generation, stubs, assertions and execution management while using LDRA for structural coverage measurement, including MC/DC.
+
+Could you provide guidance on the following?
+
+* The recommended instrumentation workflow for externally generated unit test harnesses.
+* Required LDRA runtime initialization and finalization steps.
+* Whether upload_execution_history() can be invoked through Parasoft’s CppTest_Finalize() callback.
+* How execution history should be collected when an external framework controls simulator execution.
+* Any available reference examples demonstrating a similar integration.
+
+Build Import Update
+
+Regarding the previously reported build import issue, we confirmed that excluding the incorrectly detected build target through OptionToIgnore causes the subsequent TASKING command-line argument to be identified as a build target instead.
+
+I have attached the build and execution logs from our standalone reproduction experiment, including compilation commands, compiler warnings, simulator execution and additional debugger diagnostics, to assist with the investigation.
+
+Please let me know if any additional files or configuration details would be helpful.
+
+Thanks,
+Uday
