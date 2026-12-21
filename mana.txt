@@ -1,49 +1,46 @@
-Subject: Email Update – LDRA Instrumentation and Execution History Collection
+Subject: Email Update – LDRA Instrumentation and Execution History Blockers
 
-Hi,
+Hi LDRA Support Team,
 
-Following up on our previous discussions, we have made further progress with the Parasoft–LDRA integration and encountered a few additional blockers during the instrumentation process.
+As an update to our existing ticket, we have encountered a few additional blockers while investigating LDRA instrumentation with Parasoft unit tests.
 
-We have successfully disabled Parasoft’s native coverage instrumentation, executed our existing unit tests and generated LDRA instrumentation on a Parasoft-generated test harness.
+We have successfully executed our existing Parasoft unit tests with native coverage instrumentation disabled and generated LDRA-instrumented source files. However, we are currently blocked on collecting execution history using the TASKING TriCore simulator.
 
-Execution History Collection
+1. Execution history generation
 
-To isolate the coverage collection mechanism from Parasoft, we created a standalone mixed C/C++ application and successfully instrumented, compiled and linked it using TASKING TriCore v6.3r1 Patch 10 and LDRA 10.7.0.
+We created a standalone mixed C/C++ project, successfully instrumented it using LDRA, compiled and linked it using TASKING, and executed it through dbgtc.exe.
 
-However, executing the instrumented application on the TC399 simulator through the supplied Vx_tricore_run.bat results in the following error:
+Although the expected LDRA upload breakpoint is reached, the execution history file remains empty, producing the following error.
 
+Buffered bytes: 0
+Exit flag: 0
 ERROR: Read 0 bytes!
 
-Further investigation confirmed that:
+2. LDRA-supplied QuickBrownFox example
 
-* The debugger successfully reaches the ldra_upload() breakpoint.
-* iter_ldra_message returns zero, although the CPU register contains the expected buffer count of 255 immediately before the upload call.
-* Both cached and non-cached memory reads return zero.
-* Explicitly supplying the simulator configuration files (MConfig, DConfig and OConfig) produces the same behaviour.
+To isolate the issue from our custom implementation, we also executed the supplied TC399_QuickBrownFox example using its Build.bat and Run.bat scripts.
 
-Consequently, we are unable to generate a populated execution history (.exh) file and proceed with Dynamic Coverage Analysis.
+The project compiled and linked successfully but encountered the same error.
 
-Could you advise whether any additional compiler, linker, memory mapping or simulator configuration is required? We would also appreciate confirmation of TLP compatibility with TASKING v6.3r1 Patch 10, as the supplied tutorial references v6.4r1.
+Downloading file: Debug\TC399_QuickBrownFox.elf
+Creating file History.exh
+ERROR: Read 0 bytes!
+Exiting
 
-Parasoft Integration
+This suggests the issue may extend beyond our Parasoft integration.
 
-Our objective is to retain Parasoft’s existing test harness generation, stubs, assertions and execution management while using LDRA for structural coverage measurement, including MC/DC.
+3. Assistance required
 
-Could you provide guidance on the following?
+Could you please provide guidance on the following?
 
-* The recommended instrumentation workflow for externally generated unit test harnesses.
-* Required LDRA runtime initialization and finalization steps.
-* Whether upload_execution_history() can be invoked through Parasoft’s CppTest_Finalize() callback.
-* How execution history should be collected when an external framework controls simulator execution.
-* Any available reference examples demonstrating a similar integration.
+* Resolving the zero-byte execution history issue with the TC399 simulator.
+* Confirming TLP compatibility with TASKING TriCore v6.3r1 Patch 10.
+* Verifying whether additional simulator, debugger or memory configuration is required.
+* Confirming the recommended workflow for collecting LDRA coverage using an externally generated Parasoft test harness.
 
-Build Import Update
+We are currently using LDRA Tool Suite 10.7.0 with the TASKING TriCore TLP and Parasoft C/C++test 2026.1.3.
 
-Regarding the previously reported build import issue, we confirmed that excluding the incorrectly detected build target through OptionToIgnore causes the subsequent TASKING command-line argument to be identified as a build target instead.
-
-I have attached the build and execution logs from our standalone reproduction experiment, including compilation commands, compiler warnings, simulator execution and additional debugger diagnostics, to assist with the investigation.
-
-Please let me know if any additional files or configuration details would be helpful.
+I have attached our investigation findings and relevant console outputs for reference.
 
 Thanks,
-Uday
+Uday Tyagi
