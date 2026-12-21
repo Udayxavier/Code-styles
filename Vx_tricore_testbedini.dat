@@ -1,0 +1,56 @@
+* b is the default build command for files and groups
+b cmd /c "$(TBeddir)Compiler_spec\TASKING\Vx_tricore\Vx_tricore_build.bat" LDRA
+
+* c is the default compilation command
+c <Not Applicable>
+
+* e is the default instrumented program language extension
+e $$t
+
+* f is the default name for the instrumented code
+f inszt_$$o
+
+* g is appended to executable files
+g .elf
+
+* j is the default build command for systems
+j cmd /c "$(TBeddir)Compiler_spec\TASKING\Vx_tricore\Vx_tricore_build.bat" LDRA
+
+* k is the default link command for systems
+k <Not Applicable>
+
+* l is the default link command for files and groups
+l <Not Applicable>
+
+* m is the default makefile/batchfile name for a system
+m <Not Applicable>
+
+* n is the default makefile/batchfile name for a file or group
+n <Not Applicable>
+
+* p is the default project file to build
+p $$r.$$y
+
+* q is the default command to build the project file
+q cmd /c "$(TBeddir)Compiler_spec\TASKING\Vx_tricore\Vx_tricore_build.bat" LDRA
+
+* r is the default command to run the instrumented program
+r "$(TBeddir)Compiler_spec\TASKING\Vx_tricore\Vx_tricore_run.bat" $(SetName) History.exh
+
+* s is the default build command for a makefile
+s <Not Applicable>
+
+* t is the usual assumed file extension if none is explicitly given when invoking the driver
+t <Not Applicable>
+
+* u is the default makefile associated with a project to build
+u <Not Applicable>
+
+* v is the default command to build the project with a makefile
+v <Not Applicable>
+
+* y is the default invocation command for IDE for files and groups
+y eclipse.exe
+
+* z is the default invocation command for IDE for systems
+z eclipse.exe
