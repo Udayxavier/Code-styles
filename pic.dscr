@@ -1,0 +1,58 @@
+$failed = $download("ARVPPD-VCUTest.elf",
+    {"run_to_main": 1, "main_arguments": $getargs()});
+
+if ($failed != "") {
+    $println("Download failed: ", $failed);
+    goto $DONE;
+}
+
+$address = $evaluate("CppTest_Finalize", {}, $failed);
+
+if ($failed != "") {
+    $println("Symbol lookup failed: ", $failed);
+    goto $DONE;
+}
+
+$bp = $bp_code_add($addr("", $number($address)),
+    {"enabled": 1, "method": "any"}, $failed);
+
+if ($bp == 0) {
+    $println("Breakpoint creation failed: ", $failed);
+    goto $DONE;
+}
+
+$println("Finalization breakpoint ID: ", $bp);
+
+$hits = 0;
+$failed = $continue($hits);
+
+if ($failed != "") {
+    $println("Execution failed: ", $failed);
+    goto $DONE;
+}
+
+if ($hits[0] != $bp) {
+    $println("Unexpected debugger stop");
+    goto $DONE;
+}
+
+$println("Reached CppTest_Finalize");
+
+$before = $evaluate("ldra_finalize_marker", {}, $failed);
+$println("Marker before callback: ", $before);
+
+$failed = $step_out_instr();
+
+if ($failed != "") {
+    $println("Step out failed: ", $failed);
+    goto $DONE;
+}
+
+$after = $evaluate("ldra_finalize_marker", {}, $failed);
+$println("Marker after callback: ", $after);
+
+$err = $bp_remove($bp);
+$continue();
+
+$DONE:
+$println("Diagnostic finished");
