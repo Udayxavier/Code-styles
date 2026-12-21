@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FlowRecipeTemplate toolName="C++test" formatVersion="1.0">
-    <Name>Build and Run Test Executable on Altium TSIM + debugger</Name>
+    <Name>Build and Run Test Executable on Altium TSIM + debugger (LDRA probe)</Name>
     <TestExecutionModeHint>UnitTesting</TestExecutionModeHint>
     
     <RunnableExecution>
@@ -10,6 +10,11 @@
         <SetProperty key="dcf_option" value="" />
         <SetProperty key="dbgtc_set_config_dir" value="." uiEditable="true" displayName="Stand-alone Script Debugger (dbgtc.exe) configuration directory (Must be set to . for 6.3 or later)"/>
         <SetProperty key="dbgtc_sim_config_dir_option" value="" />
+        
+        <!-- Leave input empty on the first run. Optional LDRA generation
+             is a preview only and never replaces a compiler input. -->
+        <SetProperty key="ldra_install_dir" value="C:/LDRA_Toolsuite_C_CPP_10.7.0" uiEditable="true" displayName="LDRA installation directory" />
+        <SetProperty key="ldra_preview_input" value="" uiEditable="true" displayName="LDRA single-file preview input (absolute path; initially leave blank)" />
     </RunnableExecution>
 
     <ConditionalExecution value="${cpptestproperty:dcf_config_file}" notEquals="">
@@ -60,6 +65,63 @@
             covLogFile="${cpptest:testware_loc}/cpptest_results.clog"
         />
 
+        <!-- LDRA pre-compile checkpoint: the Parasoft harness, stubs and
+             test runner have been generated, but have not been compiled.
+             Capture actual generated paths; do not edit project sources. -->
+        <Echo msg="[LDRA] Pre-compile testware: ${cpptest:testware_loc}" />
+        <Echo msg="[LDRA] Parasoft project: ${project_loc}" />
+        <CustomStep
+            id="ldra_precompile_inventory"
+            label="LDRA probe - listing pre-compile testware files..."
+            commandLine="cmd.exe /d /c dir /s /b /a-d"
+            workingDir="${cpptest:testware_loc}"
+            stdOut="${cpptest:testware_loc}/ldra_precompile_files.txt"
+            okExitCode="0"
+            bypassConsole="true"
+        />
+        <Echo msg="[LDRA] File inventory: ${cpptest:testware_loc}/ldra_precompile_files.txt" />
+
+    </RunnableExecution>
+
+    <!-- OPTIONAL: run LDRA analysis and instrumentation generation only
+         after a single input file and its LDRA compiler context have been
+         chosen and verified. Output is isolated from the compiler inputs.
+         This does not yet route an LDRA-instrumented file into CompileStep. -->
+    <ConditionalExecution value="${cpptestproperty:ldra_preview_input}" notEquals="">
+        <Echo msg="[LDRA] Generating preview for ${cpptestproperty:ldra_preview_input} (not compiled)" />
+        <CustomStep
+            id="ldra_preview_mkdir"
+            label="LDRA probe - preparing preview directory..."
+            commandLine="cmd.exe /d /c if not exist ldra_preview mkdir ldra_preview"
+            workingDir="${cpptest:testware_loc}"
+            okExitCode="0"
+        />
+        <RemoveFileStep file="${cpptest:testware_loc}/ldra_preview/inszt_preview.c" />
+        <CustomStep
+            id="ldra_preview_static"
+            label="LDRA probe - main static analysis..."
+            commandLine="&quot;${cpptestproperty:ldra_install_dir}/contestbed.exe&quot; &quot;${cpptestproperty:ldra_preview_input}&quot; -11q"
+            workingDir="${cpptestproperty:ldra_install_dir}"
+            okExitCode="0"
+        />
+        <CustomStep
+            id="ldra_preview_instrument"
+            label="LDRA probe - generating instrumented source only..."
+            commandLine="&quot;${cpptestproperty:ldra_install_dir}/contestbed.exe&quot; &quot;${cpptestproperty:ldra_preview_input}&quot; -21q -no_coverage_inst=0 -iprog=&quot;${cpptest:testware_loc}/ldra_preview/inszt_preview.c&quot;"
+            workingDir="${cpptestproperty:ldra_install_dir}"
+            okExitCode="0"
+        />
+        <CustomStep
+            id="ldra_preview_verify"
+            label="LDRA probe - checking instrumented source exists..."
+            commandLine="cmd.exe /d /c if not exist ldra_preview\inszt_preview.c exit /b 1"
+            workingDir="${cpptest:testware_loc}"
+            okExitCode="0"
+        />
+        <Echo msg="[LDRA] Preview generated. Parasoft still compiles its own sources; no LDRA coverage claimed." />
+    </ConditionalExecution>
+
+    <RunnableExecution>
         <CompileStep />
 
         <BuildRuntimeLibStep ignoreDbgOpts="true" />
@@ -79,6 +141,7 @@
             result="${cpptest:testware_loc}/tsim.dscr"
             bypassConsole="true"
         />
+        <Echo msg="[LDRA] Debugger script to inspect for execution-history export: ${cpptest:testware_loc}/tsim.dscr" />
 
     </RunnableExecution>
 
