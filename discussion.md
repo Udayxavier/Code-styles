@@ -2,7 +2,7 @@
 
 **Prepared by:** Uday Tyagi  
 **Date:** December 21, 2026  
-**Purpose:** Technical discussion and live troubleshooting session with LDRA Support following its offer of a Teams call. Proposed meeting: December 22, 2026; time to be confirmed.
+**Purpose:** Technical discussion and live troubleshooting session with LDRA Support following its offer of a Teams call
 
 ## 1. Objectives and current status
 
