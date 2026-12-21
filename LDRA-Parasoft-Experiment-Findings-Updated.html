@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Parasoft Unit Tests under LDRA</title>
+<style>
+body{font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#172b4d;background:#fff;max-width:1000px;margin:32px auto;padding:0 24px}
+h1{font-size:26px;margin-bottom:4px}h2{font-size:19px;margin-top:28px;margin-bottom:9px}h3{font-size:16px;margin-top:22px;margin-bottom:8px}h4{font-size:14px;margin:18px 0 6px}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #c1c7d0;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f4f5f7}
+code{font-family:Consolas,monospace;font-size:13px}li{margin:5px 0}p{margin:8px 0}
+.status{font-weight:bold;color:#974f0c}.ok{color:#216e4e;font-weight:bold}.pending{color:#42526e;font-weight:bold}.blocked{background:#fff7e7;border-left:4px solid #e2a53d;padding:12px 16px;margin:15px 0}
+.meta{color:#5e6c84;font-size:13px;margin:0 0 18px}.small{font-size:13px;color:#42526e}
+@media print{body{margin:0;padding:0}table{break-inside:auto}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<h1>Running Parasoft Unit Tests under LDRA</h1>
+<p class="meta">Investigation findings and integration status — updated December 21, 2026</p>
+<table><tbody>
+<tr><th>Jira</th><td>ARVPPD-1323 — Investigate running Parasoft Unit Tests under LDRA</td></tr>
+<tr><th>Related Jira</th><td>ARVPPD-1305 — Implement LDRA Tool in CI pipeline</td></tr>
+<tr><th>Applicable CSCIs</th><td>VCU, HPDM, Keypads (VCU is the initial integration project)</td></tr>
+<tr><th>Status</th><td><span class="status">IN PROGRESS — BLOCKED ON LDRA SUPPORT</span><br>Pre-execution-history workflow demonstrated; valid LDRA execution-history generation remains unresolved.</td></tr>
+<tr><th>Environment</th><td>Parasoft C/C++test Professional 2026.1.3; LDRA Tool Suite 10.7.0 with TASKING TriCore TLP; TASKING TriCore v6.3r1 Patch 10; TC399 (TC39xB) simulator; Windows VM.</td></tr>
+</tbody></table>
+<div class="blocked"><strong>Current blocker:</strong> Producing a valid, populated LDRA execution history (<code>.exh</code>) on the TASKING TC399 simulator is blocked pending LDRA Support's response. Source instrumentation, compilation, linking and the simulator upload breakpoint have been demonstrated in a standalone TASKING proof of concept. The supplied LDRA TC399 QuickBrownFox example also reproduces the zero-byte failure without Parasoft. A potential defect in the LDRA TASKING TLP or a compiler/debugger version compatibility issue is suspected; the root cause is not yet confirmed.</div>
+<h2>Objective</h2>
+<p>Execute existing Parasoft unit tests with LDRA instrumentation to capture structural code coverage for software safety, including Modified Condition/Decision Coverage (MC/DC). Retain the existing unit tests, user-defined stubs, assertions and test execution workflow without recreating the tests in TBrun. Once validated, the LDRA workflow can operate as a dedicated GitLab CI job.</p>
+<h2>Intended operating model</h2>
+<ul>
+<li><strong>Parasoft:</strong> Owns test discovery, harness/runner generation, stubbing, assertions, execution and unit test pass/fail reporting. Disable only its native coverage instrumentation in the duplicated integration configuration.</li>
+<li><strong>LDRA:</strong> Provides source coverage instrumentation, runtime execution-history collection and structural coverage analysis, including MC/DC, against the matching application source.</li>
+<li><strong>TASKING:</strong> Compiles and links the test executable and executes it using the TC399 simulator through the debugger. The intended result is both Parasoft test results and LDRA structural coverage from the same execution.</li>
+</ul>
+<h2>Current LDRA solution capabilities</h2>
+<ul>
+<li>Structural code coverage, including MC/DC</li>
+<li>Non-instrumented code coverage (subject to supported target/trace mechanism)</li>
+<li>Data flow and control flow analysis</li>
+<li>Worst-Case Execution Time (WCET)</li>
+<li>Traceability / test sequencing</li>
+</ul>
+<p class="small">These are capabilities under consideration for the wider LDRA solution. This investigation specifically validates the external test harness, source instrumentation and structural coverage workflow; it does not establish all capabilities on VCU.</p>
+<h2>Findings so far</h2>
+<ul>
+<li>The MinGW Calculator proof of concept demonstrated LDRA instrumentation, execution through an independently managed test harness, valid execution-history collection and MC/DC analysis without recreating test cases in TBrun.</li>
+<li>Parasoft native coverage instrumentation was disabled in a duplicated TC399 test configuration while retaining the test harness, stubs and reporting. All four existing VCU unit tests for <code>channel_init_vcu.c</code> passed with no native coverage report.</li>
+<li>The VCU custom XML execution flow was reviewed, and LDRA was successfully invoked after test runner generation and before compilation. LDRA analyzed the generated Parasoft C harness and produced an instrumented source preview.</li>
+<li>LDRA's TASKING TLP was installed/configured for TC399. A separate mixed C/C++ proof of concept demonstrated LDRA source instrumentation, successful TASKING compilation and linking, and simulator execution reaching the LDRA history upload breakpoint.</li>
+<li>Execution-history collection currently fails with <code>ERROR: Read 0 bytes!</code>. The generated <code>.exh</code> is empty and cannot support dynamic coverage analysis. The failure also occurred using LDRA's own TC399 QuickBrownFox example, independently of Parasoft.</li>
+<li>No Parasoft-specific blocker has been established for the upstream steps tested so far. However, compiling and executing the actual LDRA-instrumented VCU harness with verified source mapping and valid LDRA coverage remains to be confirmed.</li>
+</ul>
+<h2>Investigation breakdown</h2>
+<table><thead><tr><th>ID</th><th>Investigation</th><th>Status</th></tr></thead><tbody>
+<tr><td>INV-01</td><td>LDRA instrumentation with an external test harness</td><td class="ok">Completed — Calculator PoC demonstrated (MinGW)</td></tr>
+<tr><td>INV-02</td><td>Parasoft configuration and VCU execution flow</td><td class="ok">Validated — four baseline tests passed; custom flow and instrumentation generation demonstrated</td></tr>
+<tr><td>INV-03</td><td>VCU integration and structural coverage validation</td><td class="status">Blocked — TASKING execution-history generation; awaiting LDRA Support</td></tr>
+<tr><td>INV-04</td><td>GitLab CI automation and scalability</td><td class="pending">Pending end-to-end local validation</td></tr>
+</tbody></table>
+<h3>INV-01 — LDRA instrumentation with an external test harness</h3>
+<p>A small Calculator project was created to isolate LDRA from the complexity of the Parasoft environment. Using MinGW, LDRA instrumented the application source, the independently written test harness exercised the program, and the resulting execution history was processed in LDRA. MC/DC was successfully displayed in TBvision.</p>
+<p><strong>Outcome:</strong> The external-harness concept is validated. Test cases do not inherently need to be recreated in TBrun to obtain LDRA structural coverage. This proof of concept established feasibility in a MinGW environment, not compatibility with the TASKING simulator.</p>
+<h3>INV-02 — Parasoft configuration and VCU execution flow</h3>
+<p>The existing VCU project structure and its linked sources, separate nested Parasoft Eclipse project, BDF build data and Make BDF / Post BDF steps were reviewed. The current approach retains the repository structure and uses one physical project copy with the existing outer TASKING Release build; the nested Parasoft project retains its own test build configuration.</p>
+<p>A duplicate of the existing <em>Unit Test — TC399 Simulator</em> configuration was created for LDRA. Parasoft C/C++ and assembly coverage instrumentation and all native coverage metrics were disabled, while the required test instrumentation and user stubs were retained. The existing suite for <code>channel_init_vcu.c</code> was executed using TASKING v6.3r1 Patch 10, and all four unit tests passed.</p>
+<p>The <em>Build and Run Test Executable on Altium TSIM + debugger</em> XML flow was inspected and extended experimentally through a <code>CustomStep</code>:</p>
+<table><thead><tr><th>Phase</th><th>Relevant flow steps / outcome</th></tr></thead><tbody>
+<tr><td>Test preparation</td><td>Test discovery, precompilation, <code>HarnessInstrumentationStep</code> and existing user-stub handling.</td></tr>
+<tr><td>Runner generation</td><td><code>TestRunnerGenerationStep</code> produces the generated C harness and C++ test runner. These are accessible to a custom external-tool invocation.</td></tr>
+<tr><td>LDRA instrumentation</td><td><strong>Experimental hook demonstrated:</strong> after runner generation and before <code>CompileStep</code>. LDRA analyzed the generated harness and produced an instrumented preview containing bitmap MC/DC instrumentation.</td></tr>
+<tr><td>Build</td><td><code>CompileStep</code>, <code>BuildRuntimeLibStep</code> and <code>LinkStep</code> produce the test ELF. Actual substitution/linkage of the instrumented VCU harness remains to be verified.</td></tr>
+<tr><td>Execution</td><td>Copy simulator configuration files, generate <code>tsim.dscr</code> and execute the ELF via <code>dbgtc.exe</code>. The existing Parasoft TC399 simulator flow is operational.</td></tr>
+<tr><td>Results</td><td><code>ReadTestLogStep</code> processes <code>cpptest_results.tlog</code>. Parasoft's native <code>cpptest_results.clog</code> is not a substitute for the LDRA <code>.exh</code>. LDRA history transfer must be integrated once the standalone TLP issue is resolved.</td></tr>
+</tbody></table>
+<p><strong>Outcome:</strong> Confirmed that Parasoft can continue executing existing tests without supplying coverage and can invoke LDRA at the required point in its custom workflow. The instrumented VCU test execution itself and the final runtime/coverage handoff are not yet validated.</p>
+<h3>INV-03 — VCU integration and structural coverage validation</h3>
+<h4>TASKING integration and completed validation</h4>
+<p>LDRA Tool Suite 10.7.0 and its TASKING TriCore TLP were configured for the TC399 simulator. To isolate the LDRA runtime from the complexity of VCU and Parasoft, a standalone mixed C/C++ probe was used with Structure (Bitmap MC/DC) instrumentation.</p>
+<table><thead><tr><th>Validation checkpoint</th><th>Result</th></tr></thead><tbody>
+<tr><td>LDRA static analysis and source instrumentation</td><td><span class="ok">Validated.</span> Generated instrumented source and corresponding analysis data.</td></tr>
+<tr><td>TASKING compiler and linker</td><td><span class="ok">Validated on standalone probe.</span> Instrumented C and C++ objects compiled; ELF linked, with LDRA runtime/upload symbols present in the map.</td></tr>
+<tr><td>Simulator execution and upload breakpoint</td><td><span class="ok">Validated on standalone probe.</span> The TC399 simulator downloaded the ELF and reached the LDRA upload breakpoint.</td></tr>
+<tr><td>Execution-history extraction (<code>.exh</code>)</td><td><span class="status">Blocked.</span> Upload script reads 0 bytes, leaving an empty/unusable file.</td></tr>
+<tr><td>LDRA dynamic analysis and MC/DC on TASKING</td><td><span class="pending">Pending.</span> Requires a fresh, valid execution history tied to the correct instrumentation and analysis data.</td></tr>
+<tr><td>End-to-end VCU test run under LDRA instrumentation</td><td><span class="pending">Pending.</span> Confirm actual LDRA-instrumented harness compilation, runtime initialization/finalization, matching four test passes and application-source coverage.</td></tr>
+</tbody></table>
+<h4>Current blocker — LDRA execution history generation</h4>
+<p>The standalone TASKING run successfully created the expected history-file path and reached the LDRA runtime upload breakpoint. However, the supplied debugger script reported <code>ERROR: Read 0 bytes!</code>, leaving a 0-byte <code>.exh</code> file. Diagnostic investigation showed that the CPU had computed a buffer count of 255, while the debugger evaluated the counter as zero. This suggests an issue in or around runtime history extraction, debugger memory access or the TLP upload mechanism; the exact cause remains open.</p>
+<p>To isolate the issue further, LDRA's supplied <strong>TC399 QuickBrownFox</strong> example was executed in the local environment. It also failed to produce a populated execution history and returned the same zero-byte behavior. This is significant because the failure is reproducible outside the VCU project and outside Parasoft's custom test flow.</p>
+<h4>Potential root cause — TLP defect or version mismatch</h4>
+<p>LDRA's <em>Getting Started Tutorial (TASKING VX-toolset TriCore)</em>, page 3, explicitly states that the integration was tested with TASKING <strong>v6.4r1</strong>. Our environment uses <strong>v6.3r1 Patch 10</strong> to conform to the VCU toolchain and the TASKING version currently supported for our Parasoft C/C++test configuration (up to v6.3r1, according to the project's current understanding).</p>
+<p>As a result, moving to TASKING v6.4r1 is not currently a viable integration assumption without confirming Parasoft support and project toolchain compatibility. We suspect either a defect in the LDRA TASKING TLP's simulator execution-history collection or a version-specific incompatibility between the TLP and TASKING v6.3r1. Additional simulator configuration requirements are also possible. This remains a hypothesis until LDRA Support reproduces the issue and confirms the supported configuration or provides a fix.</p>
+<p><strong>Important:</strong> An empty history file does not establish that physical hardware is required. The TLP documentation explicitly includes simulator operation, and the simulator already reaches the runtime upload breakpoint.</p>
+<h4>Dependency on LDRA Support</h4>
+<ul>
+<li>Confirm whether the TC399 simulator TLP is supported with TASKING v6.3r1 Patch 10, or provide a compatible TLP/configuration.</li>
+<li>Investigate the zero-byte history upload observed with both the standalone probe and LDRA-supplied QuickBrownFox example.</li>
+<li>Provide a validated simulator workflow producing a populated <code>.exh</code> and confirm the correct instrumentation runtime, debugger upload procedure and analysis artifacts for externally managed test execution.</li>
+</ul>
+<p><strong>Status:</strong> Awaiting LDRA Support. Once a valid simulator execution history is demonstrated, resume the Parasoft integration, verify compilation/linkage of the instrumented testware and runtime collection in the existing debugger session, rerun the four VCU unit tests and process the matching history in TBvision. Validate MC/DC and other applicable structural coverage against the original application source and known test paths. End-to-end VCU coverage remains unverified until these acceptance criteria are met.</p>
+<h4>Related build-import observations (separate investigation)</h4>
+<p>TBbuildimport successfully imported the main VCU Release build, and single-file static analysis succeeded. Additional issues with generated BTF target detection, nested Eclipse project metadata, flat analysis structure and large-set analysis limits have been identified and raised separately. These do not explain the standalone zero-byte simulator upload, which was reproduced without TBbuildimport or the VCU project.</p>
+<h3>INV-04 — GitLab CI automation and scalability</h3>
+<p>Once the VCU workflow is validated locally, implement a dedicated LDRA GitLab CI job that reuses the existing Parasoft unit tests and executes the validated instrumentation, build, simulator transfer and dynamic analysis sequence. Preserve the standard Parasoft jobs, isolate generated instrumented sources and analysis artifacts, version-control the supported configuration and automate result verification.</p>
+<p>Extend to other applicable CSCIs only after local end-to-end repeatability and reliable structural coverage mapping have been proven. Ceedling/GCC coverage aggregation is outside the scope of this initial TASKING integration proof of concept.</p>
+<h2>Supporting evidence</h2>
+<table><thead><tr><th>Evidence</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Calculator (MinGW) instrumentation, execution history and TBvision MC/DC output</td><td>Demonstrates LDRA's external test harness capability.</td></tr>
+<tr><td>Parasoft duplicated test configuration and four passing VCU tests with coverage disabled</td><td>Demonstrates independent test execution without native coverage collection.</td></tr>
+<tr><td>Custom XML flow, generated harness and LDRA instrumented preview</td><td>Demonstrates access to generated testware and invocation of LDRA instrumentation.</td></tr>
+<tr><td>TASKING standalone probe build logs, ELF/map and debugger diagnostic traces</td><td>Demonstrates instrumented compilation/linking and arrival at the history-upload breakpoint.</td></tr>
+<tr><td>TC399 QuickBrownFox run logs and 0-byte execution history</td><td>Demonstrates the same failure outside Parasoft and VCU.</td></tr>
+<tr><td>LDRA TASKING tutorial, p. 3–4; LDRA Support correspondence</td><td>Documents tested compiler version, supported instrumentation modes and outstanding vendor investigation.</td></tr>
+</tbody></table>
+<p class="small">Attach the relevant screenshots, logs and correspondence in Confluence; the evidence above is summarized rather than embedded. The December 19 and 21 engineering handoff notes provide additional detail.</p>
+<hr>
+<h2>Command Line Reference</h2>
+<table><thead><tr><th>Qualifier</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>-11q</code></td><td>Main static analysis</td></tr><tr><td><code>-112a34567q</code></td><td>Full static analysis, including MC/DC test case planning</td></tr><tr><td><code>-21q</code></td><td>Source instrumentation</td></tr><tr><td><code>-22q</code></td><td>Build instrumented program</td></tr><tr><td><code>-212q</code></td><td>Instrument and build</td></tr><tr><td><code>-31q</code></td><td>Execute instrumented program</td></tr><tr><td><code>-32panq</code></td><td>Dynamic coverage analysis</td></tr><tr><td><code>-312panq</code></td><td>Execution and dynamic coverage analysis</td></tr><tr><td><code>-build_instrumented</code></td><td>Static analysis, instrumentation and build</td></tr><tr><td><code>-run_required_dynamic</code></td><td>Perform outstanding phases required for dynamic analysis</td></tr></tbody></table>
+<p class="small">Reference qualifiers are drawn from the supplied LDRA Command Line Guide and earlier investigation. They are not all validated for the TASKING simulator; command completion alone does not establish successful history collection.</p>
+<h2>Instrumentation and Configuration Options</h2>
+<table><thead><tr><th>Parameter</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>-no_inst_file</code></td><td>File-level instrumentation exclusion</td></tr><tr><td><code>-no_inst_proc</code></td><td>Procedure-level instrumentation exclusion</td></tr><tr><td><code>-clear_no_inst_file</code></td><td>Restore file instrumentation</td></tr><tr><td><code>-clear_no_inst_proc</code></td><td>Restore procedure instrumentation</td></tr><tr><td><code>-no_coverage_inst</code></td><td>Configure coverage instrumentation scope</td></tr><tr><td><code>-iprog</code></td><td>Specify instrumented source filename for single-file analysis</td></tr><tr><td><code>-idir</code></td><td>Instrumented source output directory</td></tr><tr><td><code>-tb_workfiledir</code></td><td>Analysis results and working directory</td></tr><tr><td><code>-instr_flush</code></td><td>Enable execution history flushing</td></tr><tr><td><code>-build_type</code></td><td>Specify build mechanism</td></tr><tr><td><code>-c_language</code></td><td>Configure C analysis dialect</td></tr><tr><td><code>-cpp_language</code></td><td>Configure C++ analysis dialect</td></tr><tr><td><code>-batch_mode_verify_results</code></td><td>Verify batch analysis results</td></tr><tr><td><code>-get_ldra_file</code></td><td>Retrieve associated LDRA analysis file location</td></tr></tbody></table>
+<h2>Command Line Error Handling</h2>
+<table><thead><tr><th>Exit Code</th><th>Description</th></tr></thead><tbody>
+<tr><td>64</td><td>Invalid command line</td></tr><tr><td>66</td><td>Missing or unreadable input</td></tr><tr><td>73</td><td>Output creation failure</td></tr><tr><td>80</td><td>Static analysis incomplete</td></tr><tr><td>81</td><td>Instrumentation incomplete</td></tr><tr><td>82</td><td>Dynamic coverage analysis incomplete</td></tr><tr><td>84</td><td>Build command execution failure</td></tr><tr><td>85</td><td>Instrumented program execution failure</td></tr><tr><td>86</td><td>Non-zero build command result</td></tr><tr><td>103</td><td>Licensing error</td></tr></tbody></table>
+<p class="small">References: LDRA Command Line Guide (supplied project documentation), pp. 5–8, 14–16, 19, 22–23, 26 and 59; Getting Started Tutorial (TASKING VX-toolset TriCore), pp. 3–4 and 10–18.</p>
+</body></html>
