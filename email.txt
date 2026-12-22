@@ -1,0 +1,15 @@
+So far, I have:
+
+* Disabled Parasoft’s native coverage instrumentation while retaining its existing test harness, stubs and execution framework.
+* Successfully executed four existing unit tests using this configuration.
+* Introduced LDRA static analysis and instrumentation between TestRunnerGenerationStep and CompileStep.
+* Successfully generated an LDRA-instrumented C harness using Bitmap MC/DC.
+* Identified CppTest_Finalize() and the generated tsim.dscr as potential integration points for execution history collection.
+
+I’m assuming the next step would be to compile and link the LDRA-instrumented harness alongside Parasoft’s existing test runner and runtime libraries. Would this be the recommended approach?
+
+Build Import dependency
+
+Can we reuse our existing native LDRA build import to process execution history generated through Parasoft, or is a separate build import required for the unit test executable?
+
+I’m relatively new to implementing this type of integration. Is there an existing validated workflow, reference implementation or technical guide you could direct me towards for integrating LDRA instrumentation with an external unit testing framework such as Parasoft C/C++test?
